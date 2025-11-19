@@ -1,4 +1,4 @@
-import { authHandlers } from '../../../../lib/auth'
+import NextAuth from 'next-auth'
+import { authOptions } from '../../../../lib/auth'
 
-export const GET = authHandlers.GET
-export const POST = authHandlers.POST
+export const { GET, POST } = NextAuth(authOptions as any)
