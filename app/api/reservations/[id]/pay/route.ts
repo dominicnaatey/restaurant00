@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server'
-import { getIO } from '../../../../../../lib/socket-server'
+import { NextResponse, NextRequest } from 'next/server'
+import { getIO } from '../../../../../lib/socket-server'
 
-export async function POST(_: Request, { params }: { params: { id: string } }) {
+export async function POST(_: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params
   const io = getIO()
-  io.emit('reservation:paid', { reservationId: params.id })
+  io.emit('reservation:paid', { reservationId: id })
   return NextResponse.json({ ok: true })
 }
