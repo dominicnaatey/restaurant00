@@ -3,7 +3,7 @@ import type { NextAuthOptions } from 'next-auth'
 import type { Session } from 'next-auth'
 import type { JWT } from 'next-auth/jwt'
 import Credentials from 'next-auth/providers/credentials'
-import { db, schema } from './db'
+import { getDb, schema } from './db'
 import { eq, and } from 'drizzle-orm'
 
 export const authOptions: NextAuthOptions = {
@@ -16,6 +16,7 @@ export const authOptions: NextAuthOptions = {
       },
       authorize: async (credentials) => {
         if (!credentials?.phone || !credentials?.code) return null
+        const db = getDb()
         const [otp] = await db.select().from(schema.otps).where(and(eq(schema.otps.phone, credentials.phone), eq(schema.otps.code, credentials.code)))
         if (!otp) return null
         const now = new Date()
@@ -48,5 +49,3 @@ export const authOptions: NextAuthOptions = {
     }
   }
 }
-
-export const { handlers: authHandlers } = NextAuth(authOptions as any)
