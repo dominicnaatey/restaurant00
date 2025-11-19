@@ -1,4 +1,5 @@
 import { createServer } from 'http'
+import os from 'os'
 import next from 'next'
 import { Server as IOServer } from 'socket.io'
 
@@ -26,6 +27,19 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {})
 })
 
-server.listen(port, () => {
-  console.log(`RestaurantX dev server on http://localhost:${port}`)
+function getLANAddress() {
+  const nets = os.networkInterfaces()
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net && net.family === 'IPv4' && !net.internal) return net.address
+    }
+  }
+  return null
+}
+
+server.listen(port, '0.0.0.0', () => {
+  const lan = getLANAddress()
+  const local = `http://localhost:${port}`
+  const lanUrl = lan ? `http://${lan}:${port}` : null
+  console.log(`RestaurantX dev server on ${local}${lanUrl ? `\nLAN: ${lanUrl}` : ''}`)
 })
